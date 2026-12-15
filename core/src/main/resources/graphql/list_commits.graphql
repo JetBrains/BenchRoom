@@ -1,0 +1,26 @@
+{
+  repository(owner: "{{owner}}", name: "{{name}}") {
+    defaultBranchRef {
+      target {
+        ... on Commit {
+          history(first: 100, {{afterClause}}) {
+            pageInfo {
+              hasNextPage
+              endCursor
+            }
+            nodes {
+              oid
+              message
+              committedDate
+              parents(first: 10) {
+                nodes {
+                  oid
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

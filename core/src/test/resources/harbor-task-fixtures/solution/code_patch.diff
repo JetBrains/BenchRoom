@@ -1,0 +1,7 @@
+diff --git a/src/main/java/Foo.java b/src/main/java/Foo.java
+index 1234567..abcdef0 100644
+--- a/src/main/java/Foo.java
++++ b/src/main/java/Foo.java
+@@ -1,1 +1,2 @@
++// fix
+ line

@@ -1,0 +1,35 @@
+{
+  search(
+    query: "{{filters}} sort:stars-desc",
+    type: REPOSITORY,
+    first: {{first}},
+    {{afterClause}}
+  ) {
+    pageInfo {
+      hasNextPage
+      endCursor
+    }
+    repositoryCount
+    nodes {
+      ... on Repository {
+        name
+        owner {
+          login
+        }
+        stargazerCount
+        visibility
+        url
+        isArchived
+        description
+        defaultBranchRef {
+          name
+          target {
+            ... on Commit {
+              oid
+            }
+          }
+        }
+      }
+    }
+  }
+}

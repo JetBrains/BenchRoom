@@ -1,0 +1,60 @@
+# Local Docker Compose setup for the orchestrator.
+#
+# Brings up two services:
+#   * postgres     — the database the orchestrator writes to; the orchestrator
+#                    migrates its schema with Flyway on every start
+#   * orchestrator — the Ktor server, built from ../Dockerfile (multi-stage)
+#
+# Set ORCHESTRATOR_DB_PASSWORD in the environment before starting the stack:
+#   docker compose up --build
+#
+# Both ports are published on the loopback interface only, because API authentication
+# is off by default (AUTH_ENABLED=false). Review authentication and network access
+# before publishing either port on another interface.
+#
+# Optional integration settings can be supplied through the local env file below; the
+# stack also starts without it (needs Docker Compose 2.24 or later).
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    container_name: orchestrator-postgres
+    environment:
+      POSTGRES_USER: orchestrator
+      POSTGRES_PASSWORD: ${ORCHESTRATOR_DB_PASSWORD:?Set ORCHESTRATOR_DB_PASSWORD}
+      POSTGRES_DB: orchestrator
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - orchestrator-postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U orchestrator -d orchestrator"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  orchestrator:
+    build:
+      context: ..
+      dockerfile: orchestrator/Dockerfile
+    image: orchestrator:local
+    container_name: orchestrator
+    depends_on:
+      postgres:
+        condition: service_healthy
+    env_file:
+      - path: ../core/src/main/resources/config/env.secret.properties
+        required: false
+    environment:
+      ORCHESTRATOR_PORT: "8080"
+      # Point the orchestrator at the compose-network Postgres, overriding any
+      # value that might come from env.secret.properties.
+      ORCHESTRATOR_DB_URL: jdbc:postgresql://postgres:5432/orchestrator
+      ORCHESTRATOR_DB_USER: orchestrator
+      ORCHESTRATOR_DB_PASSWORD: ${ORCHESTRATOR_DB_PASSWORD:?Set ORCHESTRATOR_DB_PASSWORD}
+      ORCHESTRATOR_BASE_URL: http://localhost:8080
+    ports:
+      - "127.0.0.1:8080:8080"
+
+volumes:
+  orchestrator-postgres-data:

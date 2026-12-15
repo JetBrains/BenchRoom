@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Referenced from src/ rather than public/ so the build emits it under /assets/
+         with a hashed name: nginx serves everything else no-store. -->
+    <link rel="icon" type="image/svg+xml" href="/src/assets/logo.svg" />
+    <title>Benchroom · Orchestrator</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,17 @@
+{
+  repository(owner: "{{owner}}", name: "{{name}}") {
+    name
+    owner { login }
+    stargazerCount
+    visibility
+    url
+    isArchived
+    description
+    defaultBranchRef {
+      name
+      target {
+        ... on Commit { oid }
+      }
+    }
+  }
+}

@@ -1,0 +1,11 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="[Collection-Pipeline] Full" type="JetRunConfigurationType">
+    <option name="MAIN_CLASS_NAME" value="org.jetbrains.research.benchmark.assistant.FullPipelineKt" />
+    <module name="BenchRoom.collection-pipeline.main" />
+    <option name="PROGRAM_PARAMETERS" value="$ProjectFileDir$/collection-pipeline/src/main/resources/config/github --run-type search_validate" />
+    <shortenClasspath name="NONE" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>

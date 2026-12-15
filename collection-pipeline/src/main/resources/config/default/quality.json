@@ -1,0 +1,11 @@
+{
+  "tests_presence": true,
+  "test_commands_present": true,
+  "command_base_dynamic_test_validation": false,
+  "ai_problem_statement_generation": {
+    "enabled": false,
+    "model": "anthropic"
+  },
+  "issue_tags_addition": false,
+  "test_command_execution": false
+}

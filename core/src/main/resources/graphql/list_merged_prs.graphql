@@ -1,0 +1,37 @@
+{
+  repository(owner: "{{owner}}", name: "{{name}}") {
+    pullRequests(
+    first: 100,
+    {{afterClause}}
+    states: MERGED,
+    orderBy: {field: CREATED_AT, direction: DESC}) {
+      pageInfo {
+        hasNextPage
+        endCursor
+      }
+      nodes {
+        number
+        title
+        body
+        createdAt
+        mergedAt
+        author {
+          login
+        }
+        url
+        closingIssuesReferences(first: 1) {
+          totalCount
+        }
+        commits(first:100) {
+          nodes {
+            commit {
+              oid
+              committedDate
+              message
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "clone_method": "HTTP",
+  "max_docker_repair_attempts": 0,
+  "image_saving": {
+    "method": "NONE",
+    "registry": {"registry": "registry.invalid", "repository": "none", "credentials": "gar"},
+    "image_tag": "latest"
+  }
+}

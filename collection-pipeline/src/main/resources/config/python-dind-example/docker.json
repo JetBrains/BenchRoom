@@ -1,0 +1,11 @@
+{
+  "image": {
+    "dockerfile_directory": "docker/python-dind/",
+    "docker_image_tag": "benchmark-agent-env-python",
+    "agent_explanation": "The Docker container already has Python installed.\nThe `make up` is already executed. you can check running docker containers using `docker ps -a`.\n If dockers are not initialized, it means that something went wrong and you need to fix the issue and run `make up` again. IMPORTANT: the right make up command is: `OLYMPIA_UID=9500 make up`. \nTo run tests you should first run `make shell` and then run `pytest`.",
+    "build_platform": null
+  },
+  "mounts": [],
+  "post_clone_script": "docker/post_clone_scripts/addons-server-init.sh",
+  "is_docker_in_docker": true
+}

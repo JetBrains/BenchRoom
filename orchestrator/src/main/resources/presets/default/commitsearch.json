@@ -1,0 +1,37 @@
+{
+  "complexity_filter": {
+    "enabled": true,
+    "max_files": 30
+  },
+  "has_code_file_filter": {
+    "enabled": true,
+    "file_extensions": [
+      ".kt",
+      ".kts"
+    ]
+  },
+  "has_test_file_filter": {
+    "enabled": true,
+    "file_extensions": [
+      ".kt",
+      ".kts"
+    ]
+  },
+  "issue_resolving_filter": {
+    "enabled": true
+  },
+  "fully_resolves_issue_filter": {
+    "enabled": false
+  },
+  "test_updated_apis_filter": {
+    "enabled": false
+  },
+  "has_single_parent_filter": {
+    "enabled": true
+  },
+  "ai_diff_filter": {
+    "enabled": false,
+    "prompt": "",
+    "model": ""
+  }
+}

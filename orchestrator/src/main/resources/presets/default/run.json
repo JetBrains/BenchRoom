@@ -1,0 +1,5 @@
+{
+  "dataset_path": "dataset/dataset.json",
+  "max_tasks_to_validate": 50,
+  "bake_input_dataset_path": null
+}

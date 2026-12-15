@@ -1,0 +1,7 @@
+diff --git a/src/test/java/FooTest.java b/src/test/java/FooTest.java
+index 1234567..abcdef0 100644
+--- a/src/test/java/FooTest.java
++++ b/src/test/java/FooTest.java
+@@ -1,1 +1,2 @@
++// new test
+ line

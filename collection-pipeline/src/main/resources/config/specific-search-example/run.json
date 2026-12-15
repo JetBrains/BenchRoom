@@ -1,0 +1,9 @@
+{
+  "dataset_path": "dataset/dataset.json",
+  "max_tasks_to_validate": 50,
+  "specific_pr_numbers": [1, 2, 3],
+  "specific_commit_hashes": [
+    "9faa9db818f7df73690ef4ac218d43efc8030acd",
+    "c13e5bfe86516999815a0ae21b08a8805121430d"
+  ]
+}

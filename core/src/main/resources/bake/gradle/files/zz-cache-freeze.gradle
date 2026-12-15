@@ -1,0 +1,20 @@
+// Installed by the image bake; do not edit by hand.
+//
+// Every file in this image has a last-access time frozen at bake time, so
+// Gradle's default retention (30 days for downloaded artifacts, 7 for locally
+// recreatable ones) considers the whole baked cache abandoned. Without this,
+// the first Gradle build in a fresh container deletes everything it did not
+// itself touch, and the offline test run then fails with
+// "No cached version available for offline mode".
+
+beforeSettings { settings ->
+    try {
+        settings.caches {
+            cleanup.set(org.gradle.api.cache.Cleanup.DISABLED)
+        }
+    } catch (Throwable t) {
+        // Gradle < 8.0 has no Settings.caches — never fail the build over it.
+        println("cache-freeze: could not disable cache cleanup (" +
+                t.getClass().getSimpleName() + ": " + t.message + ")")
+    }
+}

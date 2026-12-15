@@ -1,0 +1,30 @@
+{
+  "complexity_filter": {
+    "enabled": true,
+    "max_files": 30
+  },
+  "has_code_file_filter": {
+    "enabled": true,
+    "file_extensions": [
+      ".py"
+    ]
+  },
+  "has_test_file_filter": {
+    "enabled": true,
+    "file_extensions": [
+      ".py"
+    ]
+  },
+  "issue_resolving_filter": {
+    "enabled": true
+  },
+  "fully_resolves_issue_filter": {
+    "enabled": false
+  },
+  "test_updated_apis_filter": {
+    "enabled": true
+  },
+  "has_single_parent_filter": {
+    "enabled": true
+  }
+}

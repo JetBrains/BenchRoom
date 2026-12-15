@@ -1,0 +1,14 @@
+{
+  "image": {
+    "dockerfile_directory": "{{IMAGE_DIRECTORY}}",
+    "docker_image_tag": "{{IMAGE_TAG}}",
+    "agent_explanation": "The checkout test project, at its first commit, in /project",
+    "build_platform": null
+  },
+  "mounts": [
+    {"machine_path": "{{SSH_KEY}}", "container_path": "/root/.ssh/id_ed25519", "create_if_not_exists": false}
+  ],
+  "post_clone_script": null,
+  "is_docker_in_docker": false,
+  "repository_in_image": true
+}

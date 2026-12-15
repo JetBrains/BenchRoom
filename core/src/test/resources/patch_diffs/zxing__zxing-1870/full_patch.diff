@@ -1,0 +1,82 @@
+diff --git a/core/src/main/java/com/google/zxing/client/result/EmailDoCoMoResultParser.java b/core/src/main/java/com/google/zxing/client/result/EmailDoCoMoResultParser.java
+index ab301f42f0..49992df265 100644
+--- a/core/src/main/java/com/google/zxing/client/result/EmailDoCoMoResultParser.java
++++ b/core/src/main/java/com/google/zxing/client/result/EmailDoCoMoResultParser.java
+@@ -29,8 +29,10 @@
+  */
+ public final class EmailDoCoMoResultParser extends AbstractDoCoMoResultParser {
+ 
+-  private static final Pattern ATEXT_ALPHANUMERIC = Pattern.compile("[a-zA-Z0-9@.!#$%&'*+\\-/=?^_`{|}~]+");
+-
++  private static final String EMAIL_LOCAL = "[^:]+";
++  private static final String EMAIL_DOMAIN = "([0-9a-zA-Z]+[0-9a-zA-Z\\-]+[0-9a-zA-Z]+\\.)+[a-zA-Z]{2,}";
++  private static final Pattern EMAIL = Pattern.compile("^" + EMAIL_LOCAL + "@" + EMAIL_DOMAIN + "$");
++  
+   @Override
+   public EmailAddressParsedResult parse(Result result) {
+     String rawText = getMassagedText(result);
+@@ -58,7 +60,7 @@ public EmailAddressParsedResult parse(Result result) {
+    * in a barcode, not "judge" it.
+    */
+   static boolean isBasicallyValidEmailAddress(String email) {
+-    return email != null && ATEXT_ALPHANUMERIC.matcher(email).matches() && email.indexOf('@') >= 0;
++    return email != null && EMAIL.matcher(email).matches();
+   }
+ 
+ }
+diff --git a/core/src/test/java/com/google/zxing/client/result/EmailAddressParsedResultTestCase.java b/core/src/test/java/com/google/zxing/client/result/EmailAddressParsedResultTestCase.java
+index 28e5da74e4..ea79c42729 100644
+--- a/core/src/test/java/com/google/zxing/client/result/EmailAddressParsedResultTestCase.java
++++ b/core/src/test/java/com/google/zxing/client/result/EmailAddressParsedResultTestCase.java
+@@ -28,12 +28,37 @@
+  */
+ public final class EmailAddressParsedResultTestCase extends Assert {
+ 
++  @Test
++  public void testEmailAddresses() {
++    assertFalse(EmailDoCoMoResultParser.isBasicallyValidEmailAddress(null));
++    assertFalse(EmailDoCoMoResultParser.isBasicallyValidEmailAddress(""));
++    assertFalse(EmailDoCoMoResultParser.isBasicallyValidEmailAddress("123.365.com"));
++    assertFalse(EmailDoCoMoResultParser.isBasicallyValidEmailAddress("abc.def.com"));
++    assertFalse(EmailDoCoMoResultParser.isBasicallyValidEmailAddress("123@abcd.c"));
++    assertFalse(EmailDoCoMoResultParser.isBasicallyValidEmailAddress("123@abcd"));
++    assertFalse(EmailDoCoMoResultParser.isBasicallyValidEmailAddress("123@ab,cd.com"));
++    assertFalse(EmailDoCoMoResultParser.isBasicallyValidEmailAddress("123@ab#cd.com"));
++    assertFalse(EmailDoCoMoResultParser.isBasicallyValidEmailAddress("123@ab!#cd.com"));
++    assertFalse(EmailDoCoMoResultParser.isBasicallyValidEmailAddress("123@ab_cd.com"));
++    assertFalse(EmailDoCoMoResultParser.isBasicallyValidEmailAddress("123@-abcd.com"));
++    assertFalse(EmailDoCoMoResultParser.isBasicallyValidEmailAddress("123@abcd-.com"));
++    assertFalse(EmailDoCoMoResultParser.isBasicallyValidEmailAddress("123@abcd.c-m"));
++    assertTrue(EmailDoCoMoResultParser.isBasicallyValidEmailAddress("123@abcd.com"));
++    assertTrue(EmailDoCoMoResultParser.isBasicallyValidEmailAddress("123@ab-cd.com"));
++    assertTrue(EmailDoCoMoResultParser.isBasicallyValidEmailAddress("abc.456@ab-cd.com"));
++    assertTrue(EmailDoCoMoResultParser.isBasicallyValidEmailAddress("abc.456@ab-cd.BB-EZ-12.com"));
++    assertTrue(EmailDoCoMoResultParser.isBasicallyValidEmailAddress("建設省.456@ab-cd.com"));
++    assertTrue(EmailDoCoMoResultParser.isBasicallyValidEmailAddress("abc.Z456@ab-Cd9Z.co"));
++    assertTrue(EmailDoCoMoResultParser.isBasicallyValidEmailAddress("建設省.aZ456@Ab-cd9Z.co"));
++  }
++
+   @Test
+   public void testEmailAddress() {
+     doTest("srowen@example.org", "srowen@example.org", null, null);
+     doTest("mailto:srowen@example.org", "srowen@example.org", null, null);
+   }
+ 
++  
+   @Test
+   public void testTos() {
+     doTest("mailto:srowen@example.org,bob@example.org",
+diff --git a/core/src/test/java/com/google/zxing/client/result/ParsedReaderResultTestCase.java b/core/src/test/java/com/google/zxing/client/result/ParsedReaderResultTestCase.java
+index 1363aee498..97bcb3e80e 100644
+--- a/core/src/test/java/com/google/zxing/client/result/ParsedReaderResultTestCase.java
++++ b/core/src/test/java/com/google/zxing/client/result/ParsedReaderResultTestCase.java
+@@ -92,7 +92,8 @@ public void testEmailAddressType() {
+     doTestResult("srowen@example.org", "srowen@example.org", ParsedResultType.EMAIL_ADDRESS);
+     doTestResult("mailto:srowen@example.org", "srowen@example.org", ParsedResultType.EMAIL_ADDRESS);
+     doTestResult("MAILTO:srowen@example.org", "srowen@example.org", ParsedResultType.EMAIL_ADDRESS);
+-    doTestResult("srowen@example", "srowen@example", ParsedResultType.EMAIL_ADDRESS);
++    doTestResult("srowen@example.com", "srowen@example.com", ParsedResultType.EMAIL_ADDRESS);
++    doTestResult("srowen@example", "srowen@example", ParsedResultType.TEXT);
+     doTestResult("srowen", "srowen", ParsedResultType.TEXT);
+     doTestResult("Let's meet @ 2", "Let's meet @ 2", ParsedResultType.TEXT);
+   }

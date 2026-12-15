@@ -1,0 +1,7 @@
+{
+  "dataset_type": "harbor",
+  "vcs": "github",
+  "issue_system": "github",
+  "code_change_type": "pr",
+  "code_change_cutoff_months": 24
+}

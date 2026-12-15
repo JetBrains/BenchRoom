@@ -1,0 +1,21 @@
+# Deny everything by default
+*
+
+# Gradle wrapper & shared config
+!gradlew
+!gradlew.bat
+!gradle/
+!gradle.properties
+
+# Only the modules the build actually needs
+!common/
+!orchestrator/
+
+# Convention plugins applied by :orchestrator (id("benchmark.kotlin-conventions"))
+!buildSrc/
+
+# Re-exclude build outputs and secrets that might exist inside allowed dirs
+**/.gradle/
+**/build/
+**/env.secret.properties
+**/gradle.properties.local

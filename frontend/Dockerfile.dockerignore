@@ -1,0 +1,9 @@
+# Build context for the frontend image. Keep it small: the build only needs the
+# sources, the lockfile, and the build config — never local node_modules or a
+# pre-built dist (those are produced inside the image).
+node_modules
+dist
+dist-ssr
+.vite
+*.local
+*.tsbuildinfo

@@ -1,0 +1,9 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="[Orchestrator Service] Create New Preset" type="KotlinStandaloneScriptRunConfigurationType">
+    <option name="PROGRAM_PARAMETERS" value="default http://localhost:8080" />
+    <shortenClasspath name="NONE" />
+    <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$" />
+    <option name="filePath" value="$PROJECT_DIR$/scripts/upload-preset.main.kts" />
+    <method v="2" />
+  </configuration>
+</component>

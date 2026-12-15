@@ -1,0 +1,1 @@
+This directory is empty because the default config is already the github config.

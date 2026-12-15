@@ -1,0 +1,1 @@
+echo "This is a post clone script. Add any commands you need to run after the project is cloned!"

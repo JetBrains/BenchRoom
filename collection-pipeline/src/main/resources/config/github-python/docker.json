@@ -1,0 +1,17 @@
+{
+  "image": {
+    "dockerfile_directory": "docker/python/",
+    "docker_image_tag": "benchmark-agent-env-python",
+    "agent_explanation": "The Docker container already has Python installed.\nIt provides `uv` to install Python versions and also provides Python version 3.8 to 3.14 preinstalled.\nThey are available as `python3.8`, `python3.9`, `python3.10`, `python3.11`, `python3.12`, `python3.13`, `python3.14`\nin the PATH environment. The `python` and `python3` binaries link to Python 3.14.\nAdditionally, it allows installing dependencies using `python -m pip`.\nYou can check the installed versions using `ls ~/.local/bin`.",
+    "build_platform": null
+  },
+  "mounts": [
+    {
+      "machine_path": "build/cache/exec-validation/.cache/uv",
+      "container_path": "/root/.cache/uv",
+      "create_if_not_exists": true
+    }
+  ],
+  "post_clone_script": null,
+  "is_docker_in_docker": false
+}

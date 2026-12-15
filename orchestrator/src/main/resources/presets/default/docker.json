@@ -1,0 +1,37 @@
+{
+  "image": {
+    "dockerfile_directory": "docker/jvm-dind/",
+    "docker_image_tag": "benchmark-agent-env-jvm-dind",
+    "agent_explanation": "The docker container already has Java, Kotlin, Gradle and Maven installed. The base image is docker:27-dind (it is Alpine Linux).\nJava 17 is installed. Always use it unless the project needs another version. In that case install it with apk.\nDocker already exists and is running!",
+    "build_platform": null
+  },
+  "mounts": [
+    {
+      "machine_path": "~/.gradle/gradle.properties",
+      "container_path": "/root/.gradle/gradle.properties",
+      "create_if_not_exists": false
+    },
+    {
+      "machine_path": "build/exec-validation/.gradle/wrapper/dists",
+      "container_path": "/root/.gradle/wrapper/dists",
+      "create_if_not_exists": true
+    },
+    {
+      "machine_path": "build/exec-validation/.gradle/caches",
+      "container_path": "/root/.gradle/caches",
+      "create_if_not_exists": true
+    },
+    {
+      "machine_path": "~/.m2/settings.xml",
+      "container_path": "/root/.m2/settings.xml",
+      "create_if_not_exists": false
+    },
+    {
+      "machine_path": "build/exec-validation/.m2/repository",
+      "container_path": "/root/.m2/repository",
+      "create_if_not_exists": true
+    }
+  ],
+  "post_clone_script": null,
+  "is_docker_in_docker": true
+}

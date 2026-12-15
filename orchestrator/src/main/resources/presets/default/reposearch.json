@@ -1,0 +1,57 @@
+{
+  "language_filter": {
+    "enabled": true,
+    "language": "Kotlin"
+  },
+  "english_language_filter": {
+    "enabled": true
+  },
+  "star_count_filter": {
+    "enabled": true,
+    "min_stars": 100
+  },
+  "is_archived_filter": {
+    "enabled": true
+  },
+  "contains_file_filter": {
+    "enabled": true,
+    "contains_all_files": ["build.gradle.kts"],
+    "contains_at_least_one_files": []
+  },
+  "has_dependency_filter": {
+    "enabled": false,
+    "has_all_dependencies": [],
+    "has_at_least_one_dependencies": []
+  },
+  "has_parent_dependency_filter": {
+    "enabled": false,
+    "has_at_least_one_parent_dependencies": []
+  },
+  "test_file_count_filter": {
+    "enabled": true,
+    "min_test_files": 1
+  },
+  "has_recent_commit_filter": {
+    "enabled": true
+  },
+  "has_recent_issue_resolving_merged_pr_filter": {
+    "enabled": true
+  },
+  "production_code_filter": {
+    "enabled": true
+  },
+  "topic_filter": {
+    "enabled": false,
+    "topic": "security"
+  },
+  "is_internal_filter": {
+    "enabled": false
+  },
+  "file_content_matches_filter": {
+    "enabled": false,
+    "file_path_suffixes": ["build.gradle.kts", "build.gradle"],
+    "required_groups": [],
+    "max_files_to_read": 20,
+    "max_depth": 2
+  }
+}

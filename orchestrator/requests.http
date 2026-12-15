@@ -1,0 +1,494 @@
+# This request collection uses the local target in `http-client.env.json`; no hosted environment
+# or service credentials are included here.
+
+# When `AUTH_ENABLED=false` (local development), API requests do not need credentials. If auth is
+# enabled, use credentials configured by the operator. Send the Basic value in both headers when
+# a trusted reverse proxy consumes `Authorization`; configure the proxy to preserve or set the
+# backend header deliberately. Health routes are exempt from backend authentication.
+
+###
+# Liveness probe
+GET {{baseUrl}}/api/health/live
+
+###
+# Readiness probe
+GET {{baseUrl}}/api/health/ready
+
+###
+# Who am I — email of the authenticated caller as the backend sees it
+# (the DEV_USER_EMAIL fallback when AUTH_ENABLED=false)
+GET {{baseUrl}}/api/me
+Authorization: Basic {{serviceBasicAuth}}
+X-Basic-Authorization: Basic {{serviceBasicAuth}}
+
+###
+# Add Preset
+# Saves a preset assembled from the specified json configuration to the database
+# Run [Orchestrator Service] Create New Preset.run.xml IDE run config to automatically extract all setting values
+# from the config directories by the specified dir name and send the request
+POST {{baseUrl}}/api/presets
+Content-Type: application/json
+Authorization: Basic {{serviceBasicAuth}}
+X-Basic-Authorization: Basic {{serviceBasicAuth}}
+
+{
+  "name": "default",
+  "description": "Default config",
+  "main": {},
+  "commitSearch": {},
+  "prSearch": {},
+  "repoSearch": {},
+  "taskGeneration": {},
+  "executionValidation": {},
+  "docker": {}
+}
+
+###
+# Get Preset by Name
+GET {{baseUrl}}/api/presets/name/default
+Authorization: Basic {{serviceBasicAuth}}
+X-Basic-Authorization: Basic {{serviceBasicAuth}}
+
+###
+# Get Config by Pipeline Run ID
+GET {{baseUrl}}/api/runs/123/config
+Authorization: Basic {{serviceBasicAuth}}
+X-Basic-Authorization: Basic {{serviceBasicAuth}}
+
+###
+# Create a Collection Manually
+# `tag` is the collection's name and is required. Names are unique per owner: one you already
+# own is refused with 409 (another user's collection of the same name never conflicts). A
+# collection carries no config of its own; each run in it is configured by the sections its
+# start-run request was sent with. Everything after creation addresses it by id, which the
+# handler below keeps in {{collectionId}} for the requests further down.
+POST {{baseUrl}}/api/collections
+Content-Type: application/json
+Authorization: Basic {{serviceBasicAuth}}
+X-Basic-Authorization: Basic {{serviceBasicAuth}}
+
+{
+  "tag": "default"
+}
+
+> {% client.global.set("collectionId", response.body.id); %}
+
+###
+# List Collections
+# Every collection, newest first.
+GET {{baseUrl}}/api/collections
+Content-Type: application/json
+Authorization: Basic {{serviceBasicAuth}}
+X-Basic-Authorization: Basic {{serviceBasicAuth}}
+
+###
+# Get a Collection by id
+GET {{baseUrl}}/api/collections/{{collectionId}}
+Content-Type: application/json
+Authorization: Basic {{serviceBasicAuth}}
+X-Basic-Authorization: Basic {{serviceBasicAuth}}
+
+###
+# Start Search into a new collection
+# `collectionTarget` picks where the run writes: `create_new` makes a collection of that name and
+# is refused with 409 when you already own one (another user's of the same name doesn't count);
+# `use_existing` adds to a collection by id, see the requests below. `presetName` names the preset
+# the run is reported as running; without a `config` object the sections are copied from it too
+# (see "Start Search with inline sections" below).
+POST {{baseUrl}}/api/runs/search
+Content-Type: application/json
+Authorization: Basic {{serviceBasicAuth}}
+X-Basic-Authorization: Basic {{serviceBasicAuth}}
+
+{
+  "presetName": "default",
+  "collectionTarget": { "type": "create_new", "collectionTag": "default" },
+  "maxTasksToFind": 10
+}
+
+> {% client.global.set("collectionId", response.body.collectionId); %}
+
+###
+# Start Search with inline sections
+# What the web UI sends: the run is configured by this payload rather than by the stored preset,
+# and presetName records which preset the sections came from. A search run carries the search
+# sections only — no execution_validation, no docker.
+POST {{baseUrl}}/api/runs/search
+Content-Type: application/json
+Authorization: Basic {{serviceBasicAuth}}
+X-Basic-Authorization: Basic {{serviceBasicAuth}}
+
+{
+  "presetName": "default",
+  "collectionTarget": { "type": "use_existing", "collectionId": "{{collectionId}}" },
+  "maxTasksToFind": 10,
+  "config": {
+    "main": { },
+    "commit_search": { "type": "search" },
+    "pr_search": { "type": "search" },
+    "repo_search": { "type": "search" },
+    "task_generation": { "fetch_version": false }
+  }
+}
+
+###
+# Start Search for specific PRs
+POST {{baseUrl}}/api/runs/search
+Content-Type: application/json
+Authorization: Basic {{serviceBasicAuth}}
+X-Basic-Authorization: Basic {{serviceBasicAuth}}
+
+{
+  "presetName": "default",
+  "collectionTarget": { "type": "use_existing", "collectionId": "{{collectionId}}" },
+  "maxTasksToFind": 10,
+  "specificRepoIdentifiers": ["example-org/example-project"],
+  "specificPrNumbers": [1]
+}
+
+###
+# Remove a task from a collection, whatever its status. Owner only: the caller's own collections, admins
+# included. The next search of the collection finds the task again. Answers 204, or 404 when the
+# collection does not hold it.
+DELETE {{baseUrl}}/api/collections/{{collectionId}}/task-instances/example_project_1
+Authorization: Basic {{serviceBasicAuth}}
+X-Basic-Authorization: Basic {{serviceBasicAuth}}
+
+###
+# Continue Search in an existing collection
+# Adds a new run's tasks to the collection with that id. Any collection you can see works,
+# including another user's shared one.
+POST {{baseUrl}}/api/runs/search
+Content-Type: application/json
+Authorization: Basic {{serviceBasicAuth}}
+X-Basic-Authorization: Basic {{serviceBasicAuth}}
+
+{
+  "presetName": "default",
+  "collectionTarget": { "type": "use_existing", "collectionId": "{{collectionId}}" },
+  "maxTasksToFind": 10
+}
+
+###
+# Download a collection as a dataset file
+# Served as an attachment and written a page at a time, so neither the server nor the caller ever
+# holds the whole thing. The bytes are the same file the collection pipeline writes, so the result
+# can be fed straight back in (dataset_path, an agent harness). Add ?status=SUCCESS for only the
+# accepted tasks; omit it for everything the collection holds, whatever state it reached.
+GET {{baseUrl}}/api/collections/{{collectionId}}/dataset
+Authorization: Basic {{serviceBasicAuth}}
+X-Basic-Authorization: Basic {{serviceBasicAuth}}
+
+
+###
+# Start Validation
+# Launches the requested number of parallel TeamCity validation builds and executes the first `tasks.count` pending tasks
+# of the collection with that `collectionId`.
+# Refused, not trimmed, outside these: 1..1000 tasks per run, 1..25 parallel builds, and at least
+# ceil(tasks / 40) of them because a batch holds at most 40 tasks. See the user guide for where
+# those numbers come from. Omit maxParallelTeamCityBuilds and the orchestrator picks the split;
+# omit `tasks` or its count for every pending task, up to 1000 of them.
+# With reuseExistingTasks (default true), a pending task already accepted under the run's validation
+# strategy — in any collection — takes over that acceptance's results and becomes SUCCESS without a
+# build; the response message says how many did. Send false to validate every one of them again.
+POST {{baseUrl}}/api/runs/validation
+Content-Type: application/json
+Authorization: Basic {{serviceBasicAuth}}
+X-Basic-Authorization: Basic {{serviceBasicAuth}}
+
+{
+  "presetName": "default",
+  "collectionId": "{{collectionId}}",
+  "tasks": { "type": "first_pending", "count": 1 },
+  "maxParallelTeamCityBuilds": 1
+}
+
+
+###
+# Start Validation, batches chosen for you
+# Same run with only the task count named: the orchestrator splits 200 tasks over 17 builds of 12,
+# aiming each build at ~2 hours rather than filling batches to their 40-task ceiling.
+POST {{baseUrl}}/api/runs/validation
+Content-Type: application/json
+Authorization: Basic {{serviceBasicAuth}}
+X-Basic-Authorization: Basic {{serviceBasicAuth}}
+
+{
+  "presetName": "default",
+  "collectionId": "{{collectionId}}",
+  "tasks": { "type": "first_pending", "count": 200 }
+}
+
+
+###
+# Start Validation over chosen tasks
+# Takes the tasks named instead of the first pending ones. A chosen task that another run holds, or
+# that is no longer pending, is skipped and the response message counts it; 409 when none is left.
+# A task the collection does not hold refuses the whole request with 400.
+POST {{baseUrl}}/api/runs/validation
+Content-Type: application/json
+Authorization: Basic {{serviceBasicAuth}}
+X-Basic-Authorization: Basic {{serviceBasicAuth}}
+
+{
+  "presetName": "default",
+  "collectionId": "{{collectionId}}",
+  "tasks": { "type": "chosen", "taskInstanceIds": ["<instance id>", "<instance id>"] }
+}
+
+
+###
+# Manually Upload Task Instances
+# Adds the tasks to the collection with the given collectionId, each starting PENDING. The collection
+# must already exist (created manually or via a search run). Every collection holds its own copy of a
+# task: one another collection holds is added all the same, and one this collection already holds is
+# kept as it is. To collect such a task again, remove it from the collection first.
+# Use this endpoint for importing task instances produced by a local pipeline run or another
+# source whose content and redistribution rights have been reviewed.
+# The search worker also sends "searchRunId", recording the run that found them; leave it out otherwise.
+POST {{baseUrl}}/api/task-instances
+Content-Type: application/json
+Authorization: Basic {{serviceBasicAuth}}
+X-Basic-Authorization: Basic {{serviceBasicAuth}}
+
+{
+  "collectionId": "{{collectionId}}",
+  "items": [
+    {
+      "instance_id": "example_project_1",
+      "change_id": "1",
+      "repo": "example-org/example-project",
+      "base_commit": "<base-commit>",
+      "patch": "<patch content>",
+      "test_patch": "<test patch content>",
+      "problem_statement": "Describe the expected change here.",
+      "hints_text": "",
+      "tags": ["example"],
+      "created_at": "2025-01-01T00:00:00Z",
+      "issue_numbers": ["1"],
+      "FAIL_TO_PASS": [{"name": "SomeTest", "executionCommand": "./gradlew test --tests SomeTest"}],
+      "PASS_TO_PASS": [{"name": "AnotherTest", "executionCommand": "./gradlew test --tests AnotherTest"}],
+      "dockerfile_content": "FROM ubuntu:22.04\nRUN apt-get update",
+      "post_clone_script": "echo hello",
+      "post_clone_script_name": "setup.sh",
+      "url": "https://github.com/example-org/example-project",
+      "is_commit": false
+    }
+  ]
+}
+
+
+###
+# Update Task Instances
+# Updates the collection's copies of existing task instances by instance_id, overwriting all mutable
+# fields (collectionId takes a tag or an id). Status is not affected.
+# Returns the number of updated instances, or an error if none of the provided instance_ids exist.
+PUT {{baseUrl}}/api/task-instances
+Content-Type: application/json
+Authorization: Basic {{serviceBasicAuth}}
+X-Basic-Authorization: Basic {{serviceBasicAuth}}
+
+{
+  "collectionId": "{{collectionId}}",
+  "items": [
+    {
+      "instance_id": "example_project_1",
+      "change_id": "1",
+      "repo": "example-org/example-project",
+      "base_commit": "<base-commit>",
+      "patch": "<patch content>",
+      "test_patch": "<test patch content>",
+      "problem_statement": "Describe the expected change here.",
+      "hints_text": "",
+      "tags": ["example"],
+      "created_at": "2025-01-01T00:00:00Z",
+      "issue_numbers": ["1"],
+      "FAIL_TO_PASS": [{"name": "SomeTest", "executionCommand": "./gradlew test --tests SomeTest"}],
+      "PASS_TO_PASS": [{"name": "AnotherTest", "executionCommand": "./gradlew test --tests AnotherTest"}],
+      "dockerfile_content": "FROM ubuntu:22.04\nRUN apt-get update",
+      "post_clone_script": "echo hello",
+      "post_clone_script_name": "setup.sh",
+      "url": "https://github.com/example-org/example-project",
+      "is_commit": false
+    }
+  ]
+}
+
+
+###
+# Record a Validation Outcome
+# What a validation worker sends once it has validated a task: the collection's task becomes SUCCESS
+# with these results ("accepted"), or FAILED without any ("rejected", with a comment), replacing what
+# it held before. An acceptance is also kept for the task and strategy outside any collection, where
+# runs reusing existing tasks take it over instead of validating the task again; a rejection leaves
+# such an earlier acceptance in place.
+# Workers also send "task": the task instance as they validated it, whose content (the clone URL
+# validation chose, for one) is stored with the outcome. Its results are ignored for the outcome's.
+# "batchId" is the batch the worker claimed the task from (POST /api/task-instances/batch/{batchId}/claim?stage=EXECUTION_VALIDATION).
+# The outcome is written only while the task is still RUNNING in that batch; otherwise the answer is 410 Gone.
+PUT {{baseUrl}}/api/task-instances/example_project_1/outcome
+Content-Type: application/json
+Authorization: Basic {{serviceBasicAuth}}
+X-Basic-Authorization: Basic {{serviceBasicAuth}}
+
+{
+  "collectionId": "{{collectionId}}",
+  "batchId": "<batchId the worker claimed from>",
+  "outcome": {
+    "type": "accepted",
+    "taskInstanceId": "example_project_1",
+    "validationStrategy": "SWE_BENCH",
+    "tests": {
+      "failToPass": [{"name": "SomeTest", "executionCommand": "./gradlew test --tests SomeTest"}],
+      "passToPass": [{"name": "AnotherTest", "executionCommand": "./gradlew test --tests AnotherTest"}]
+    },
+    "environment": {
+      "dockerFileContent": "FROM ubuntu:22.04\nRUN apt-get update",
+      "postCloneScript": {"name": "setup.sh", "content": "echo hello"}
+    }
+  }
+}
+
+
+###
+# Record a Validation Outcome — rejected
+PUT {{baseUrl}}/api/task-instances/example_project_1/outcome
+Content-Type: application/json
+Authorization: Basic {{serviceBasicAuth}}
+X-Basic-Authorization: Basic {{serviceBasicAuth}}
+
+{
+  "collectionId": "{{collectionId}}",
+  "outcome": {
+    "type": "rejected",
+    "taskInstanceId": "example_project_1",
+    "validationStrategy": "SWE_BENCH",
+    "comment": "Test patch application failed: patch does not apply"
+  }
+}
+
+
+###
+# Whether a collection already holds a task, in any state. Search asks this for every candidate.
+GET {{baseUrl}}/api/task-instances/collection/default/contains/example_project_1
+Authorization: Basic {{serviceBasicAuth}}
+X-Basic-Authorization: Basic {{serviceBasicAuth}}
+
+
+###
+# List Recent Pipeline Runs
+GET {{baseUrl}}/api/runs?limit=20
+Authorization: Basic {{serviceBasicAuth}}
+X-Basic-Authorization: Basic {{serviceBasicAuth}}
+
+###
+# Get Runs for Tag
+GET {{baseUrl}}/api/runs/tag/default
+Authorization: Basic {{serviceBasicAuth}}
+X-Basic-Authorization: Basic {{serviceBasicAuth}}
+
+###
+# Get Pipeline Run by ID
+GET {{baseUrl}}/api/runs/123
+Authorization: Basic {{serviceBasicAuth}}
+X-Basic-Authorization: Basic {{serviceBasicAuth}}
+
+###
+# Get Validation Jobs for Run
+GET {{baseUrl}}/api/runs/123/jobs
+Authorization: Basic {{serviceBasicAuth}}
+X-Basic-Authorization: Basic {{serviceBasicAuth}}
+
+###
+# Get Task Instance by ID
+GET {{baseUrl}}/api/task-instances/example_project_1
+Authorization: Basic {{serviceBasicAuth}}
+X-Basic-Authorization: Basic {{serviceBasicAuth}}
+
+###
+# Get Task Instances by Batch ID. Paged: ?limit= (default 100, max 500) and ?offset=;
+# the unpaged total comes back in the X-Total-Count header.
+GET {{baseUrl}}/api/task-instances/batch/123?limit=100&offset=0
+Authorization: Basic {{serviceBasicAuth}}
+X-Basic-Authorization: Basic {{serviceBasicAuth}}
+
+###
+# Get Task Instances by Collection
+# Add ?status=PENDING|RUNNING|SUCCESS|FAILED to narrow it.
+# Paged: ?limit= (default 100, max 500) and ?offset=; the unpaged total comes back in the
+# X-Total-Count header.
+GET {{baseUrl}}/api/task-instances/collection/{{collectionId}}?limit=100&offset=0
+Authorization: Basic {{serviceBasicAuth}}
+X-Basic-Authorization: Basic {{serviceBasicAuth}}
+
+###
+# Task table rows for a batch: instance_id, repo, change_id, is_commit and status only, no patches.
+# Same ?status=, ?limit= and ?offset= as the full route, and the same X-Total-Count header.
+GET {{baseUrl}}/api/task-instances/batch/123/summaries?limit=100&offset=0
+Authorization: Basic {{serviceBasicAuth}}
+X-Basic-Authorization: Basic {{serviceBasicAuth}}
+
+###
+# Task table rows for a collection, as above.
+GET {{baseUrl}}/api/task-instances/collection/{{collectionId}}/summaries?limit=100&offset=0
+Authorization: Basic {{serviceBasicAuth}}
+X-Basic-Authorization: Basic {{serviceBasicAuth}}
+
+###
+# Task tallies for a batch, computed in SQL (no task rows transferred)
+GET {{baseUrl}}/api/task-instances/batch/123/stats
+Authorization: Basic {{serviceBasicAuth}}
+X-Basic-Authorization: Basic {{serviceBasicAuth}}
+
+###
+# Task tallies for a collection.
+GET {{baseUrl}}/api/task-instances/collection/{{collectionId}}/stats
+Authorization: Basic {{serviceBasicAuth}}
+X-Basic-Authorization: Basic {{serviceBasicAuth}}
+
+###
+# Task table rows for the tasks a search run found, as above. Empty for a run with tracksFoundTasks false.
+GET {{baseUrl}}/api/task-instances/search-run/{{searchRunId}}/summaries?limit=100&offset=0
+Authorization: Basic {{serviceBasicAuth}}
+X-Basic-Authorization: Basic {{serviceBasicAuth}}
+
+###
+# Task tallies for the tasks a search run found.
+GET {{baseUrl}}/api/task-instances/search-run/{{searchRunId}}/stats
+Authorization: Basic {{serviceBasicAuth}}
+X-Basic-Authorization: Basic {{serviceBasicAuth}}
+
+###
+# Get the shared results of a task's latest acceptance under one strategy (SWE_BENCH | BUILDABLE_CHECK)
+# Returns 404 if the task was never accepted under that strategy. Otherwise an
+# ExecutionValidationMemoryStatus with `type` = "accepted", carrying the tests and the environment.
+# Recorded by "Record a Validation Outcome"; this is what runs reusing existing tasks take over.
+GET {{baseUrl}}/api/execution-validation-memory/example_project_1/SWE_BENCH
+Authorization: Basic {{serviceBasicAuth}}
+X-Basic-Authorization: Basic {{serviceBasicAuth}}
+
+
+###
+# Get cached setup commands for a repo. Returns 404 if nothing is remembered,
+# otherwise a ProjectSetupCommands { owner, repo, commands: {...} }.
+GET {{baseUrl}}/api/execution-validation-memory/setup-commands/example-org/example-project
+Authorization: Basic {{serviceBasicAuth}}
+X-Basic-Authorization: Basic {{serviceBasicAuth}}
+
+
+###
+# Save (overwrite) the setup commands for a repo, keyed by (owner, repo).
+# The latest accepted attempt overwrites the stored commands so the cache self-heals.
+PUT {{baseUrl}}/api/execution-validation-memory/setup-commands
+Content-Type: application/json
+Authorization: Basic {{serviceBasicAuth}}
+X-Basic-Authorization: Basic {{serviceBasicAuth}}
+
+{
+  "owner": "example-org",
+  "repo": "example-project",
+  "commands": {
+    "": ["<project setup commands>"],
+    "module-name": ["<module test command>"]
+  }
+}

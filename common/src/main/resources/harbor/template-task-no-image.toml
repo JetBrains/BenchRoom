@@ -1,0 +1,11 @@
+[metadata]
+tags = ${TAGS}
+
+[verifier]
+timeout_sec = 3000
+
+[agent]
+timeout_sec = 3000
+
+[environment]
+build_timeout_sec = 1800.0

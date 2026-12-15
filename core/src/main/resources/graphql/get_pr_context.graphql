@@ -1,0 +1,30 @@
+{
+  repository(owner: "{{owner}}", name: "{{name}}") {
+    pullRequest(number: {{prNumber}}) {
+      number
+      title
+      bodyText
+      createdAt
+      baseRefOid
+      commits {
+        totalCount
+      }
+      mergeCommit {
+        oid
+        message
+        authoredDate
+        parents(first: 2) {
+          totalCount
+          nodes {
+            oid
+          }
+        }
+      }
+      closingIssuesReferences(first: 10) {
+        nodes {
+          number
+        }
+      }
+    }
+  }
+}

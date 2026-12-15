@@ -1,0 +1,4 @@
+{
+  "dataset_path": "dataset/harbor-tasks",
+  "max_tasks_to_validate": 50
+}

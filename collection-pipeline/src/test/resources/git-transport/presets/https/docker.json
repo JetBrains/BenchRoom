@@ -1,0 +1,15 @@
+{
+  "image": {
+    "dockerfile_directory": "{{IMAGE_DIRECTORY}}",
+    "docker_image_tag": "{{IMAGE_TAG}}",
+    "agent_explanation": "The checkout test project, at its first commit, in /project",
+    "build_platform": null
+  },
+  "mounts": [],
+  "post_clone_script": null,
+  "is_docker_in_docker": false,
+  "repository_in_image": true,
+  "git_credentials": [
+    {"host": "{{GIT_SERVER}}:8443", "username_env": "BENCHROOM_TEST_GIT_USER", "password_env": "BENCHROOM_TEST_GIT_TOKEN"}
+  ]
+}

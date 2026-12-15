@@ -1,0 +1,27 @@
+{
+  "image": {
+    "dockerfile_directory": "docker/jvm/",
+    "docker_image_tag": "benchmark-agent-env-jvm",
+    "agent_explanation": "The docker container already has Java, Kotlin, Gradle and Maven installed.\nBesides that SDKMAN is installed and you can use it to install any required SDKs or switch between SDKs.\nYou can check the installed versions using `ls ~/.sdkman/candidates/java`",
+    "build_platform": null
+  },
+  "mounts": [
+    {
+      "machine_path": "build/exec-validation/.gradle/wrapper/dists",
+      "container_path": "/root/.gradle/wrapper/dists",
+      "create_if_not_exists": true
+    },
+    {
+      "machine_path": "build/exec-validation/.gradle/caches",
+      "container_path": "/root/.gradle/caches",
+      "create_if_not_exists": true
+    },
+    {
+      "machine_path": "build/exec-validation/.m2/repository",
+      "container_path": "/root/.m2/repository",
+      "create_if_not_exists": true
+    }
+  ],
+  "post_clone_script": null,
+  "is_docker_in_docker": false
+}

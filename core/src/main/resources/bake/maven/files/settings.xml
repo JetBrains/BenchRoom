@@ -1,0 +1,9 @@
+<settings xmlns="http://maven.apache.org/SETTINGS/1.1.0"
+          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:schemaLocation="http://maven.apache.org/SETTINGS/1.1.0 http://maven.apache.org/xsd/settings-1.1.0.xsd">
+  <!-- Installed by the image bake, after the credential scrub.
+       Deliberately carries no <servers> block: the image must not ship a token,
+       and in offline mode it needs none. -->
+  <offline>true</offline>
+  <interactiveMode>false</interactiveMode>
+</settings>

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>%d{HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n</pattern>
+        </encoder>
+    </appender>
+
+    <timestamp key="START_TIME" datePattern="yyyy-MM-dd_HH-mm-ss"/>
+
+    <appender name="FILE" class="ch.qos.logback.core.FileAppender">
+        <file>../logs/orchestrator.${START_TIME}.log</file>
+        <append>false</append>
+        <encoder>
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n</pattern>
+        </encoder>
+    </appender>
+
+    <!-- Orchestrator logs at DEBUG level → both console (INFO+) and file (all) -->
+    <logger name="org.jetbrains.research.benchmark.assistant.orchestrator" level="DEBUG">
+        <appender-ref ref="FILE"/>
+    </logger>
+
+    <!-- Flyway logs at DEBUG level -->
+    <logger name="org.flywaydb" level="DEBUG"/>
+
+    <!-- Ktor client request/response logging → file only -->
+    <logger name="io.ktor.client" level="DEBUG" additivity="false">
+        <appender-ref ref="FILE"/>
+    </logger>
+
+    <!-- Ktor server/Netty at WARN on console, but also captured to file -->
+    <logger name="io.ktor" level="WARN">
+        <appender-ref ref="FILE"/>
+    </logger>
+    <logger name="io.netty" level="WARN">
+        <appender-ref ref="FILE"/>
+    </logger>
+
+    <!-- Exposed SQL at WARN -->
+    <logger name="Exposed" level="WARN"/>
+
+    <root level="INFO">
+        <appender-ref ref="CONSOLE"/>
+    </root>
+</configuration>

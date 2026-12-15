@@ -1,0 +1,5 @@
+{
+  "dataset_path": "dataset/dataset.json",
+  "max_tasks_to_validate": 50,
+  "specific_repo_identifiers": ["mozilla/addons-server"]
+}

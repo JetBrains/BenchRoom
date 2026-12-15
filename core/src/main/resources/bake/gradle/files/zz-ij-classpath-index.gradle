@@ -1,0 +1,31 @@
+// Installed by the image bake; do not edit by hand.
+//
+// Projects that test against the IntelliJ Platform run their test JVM with
+//     -Djava.system.class.loader=com.intellij.util.lang.PathClassLoader
+// and that classloader caches "which class names live in this directory" into a
+// `classpath.index` file next to the class files. On the next JVM start the
+// index is trusted verbatim — there is no staleness check against the directory
+// — so any .class file created after the index was written is invisible, and
+// loading it fails with ClassNotFoundException from UrlClassLoader.findClass.
+//
+// That is fatal for a benchmark image. The warm-up compiles the base commit;
+// grading then applies test_patch, which adds classes (a new test file, a new
+// nested class, a new supertype, or just a new Kotlin inline-lambda class from
+// an added test method). None of them can be loaded, and the task fails for a
+// reason that has nothing to do with the fix.
+//
+// The failure was observed when a test patch added a new top-level class and
+// when it added new inline-lambda classes. Deleting the
+// baked index fixes the first graded run; this script is what stops a *new*
+// stale index being written by any test run inside the container — including
+// one the agent runs itself while solving the task, which would otherwise
+// poison the graded run that follows.
+//
+// Inert everywhere else: `idea.classpath.index.enabled` is read only by
+// IntelliJ's UrlClassLoader, so on a plain Gradle project this is an unread
+// system property on the test JVM.
+allprojects {
+    tasks.withType(org.gradle.api.tasks.testing.Test).configureEach {
+        systemProperty "idea.classpath.index.enabled", "false"
+    }
+}
