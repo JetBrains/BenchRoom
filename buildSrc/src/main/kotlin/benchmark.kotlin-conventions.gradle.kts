@@ -50,3 +50,17 @@ tasks {
         useJUnitPlatform()
     }
 }
+
+val libs = extensions.getByType<VersionCatalogsExtension>().named("libs")
+
+dependencies {
+    implementation(platform(libs.findLibrary("netty-bom").get()))
+    implementation(platform(libs.findLibrary("jackson-bom").get()))
+
+    constraints {
+        implementation(libs.findLibrary("httpcore5").get())
+        implementation(libs.findLibrary("httpcore5-h2").get())
+        implementation(libs.findLibrary("commons-io").get())
+        implementation(libs.findLibrary("guava").get())
+    }
+}

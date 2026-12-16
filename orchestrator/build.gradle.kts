@@ -51,11 +51,10 @@ tasks.withType<Test>().configureEach {
     inputs.dir(rootProject.file("collection-pipeline/src/main/resources/config")).withPathSensitivity(PathSensitivity.RELATIVE)
 }
 
-// Pin ktor/netty to a single version to avoid a transitive classpath conflict.
+// Pin Ktor to a single version to avoid a transitive classpath conflict.
 configurations.configureEach {
     resolutionStrategy.eachDependency {
         if (requested.group == "io.ktor") useVersion("3.3.0")
-        if (requested.group == "io.netty") useVersion("4.2.4.Final")
     }
 }
 
